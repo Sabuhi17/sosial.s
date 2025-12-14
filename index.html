@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<title>Sosial Müdafiə Quiz Oyunu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:"Segoe UI",sans-serif;
+  background:linear-gradient(135deg,#eef2ff,#f8fafc);
+}
+.container{max-width:1200px;margin:auto;padding:24px}
+.card{
+  background:#fff;
+  border-radius:20px;
+  padding:28px;
+  box-shadow:0 20px 40px rgba(0,0,0,.1);
+}
+.row{display:flex;gap:24px;flex-wrap:wrap}
+.left{flex:2}
+.right{flex:1;min-width:280px}
+
+button{
+  width:100%;
+  padding:14px;
+  margin-top:12px;
+  border-radius:14px;
+  border:1px solid #c7d2fe;
+  background:#f8fafc;
+  cursor:pointer;
+  text-align:left;
+  font-size:16px;
+}
+button:hover{background:#eef2ff}
+
+select,input{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid #d1d5db;
+  margin-top:12px;
+  font-size:16px;
+}
+
+.timer{font-weight:600;margin-bottom:12px}
+
+/* OBRAZ */
+.human{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+}
+.part{
+  background:#e5e7eb;
+  transition:.4s;
+}
+.active{background:#6366f1}
+.head{width:70px;height:70px;border-radius:50%}
+.body{width:90px;height:100px;border-radius:20px}
+.arms,.legs{display:flex;gap:24px}
+.arm,.leg{width:24px;height:80px;border-radius:12px}
+.hair-boy{position:absolute;width:70px;height:30px;background:#374151;border-radius:20px 20px 10px 10px;margin-top:-10px}
+.hair-girl{position:absolute;width:90px;height:40px;background:#78350f;border-radius:20px;margin-top:-10px}
+
+.result{
+  text-align:center;
+  font-size:22px;
+  font-weight:600;
+}
+</style>
+</head>
+
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+
+const QUESTIONS = [
+{
+q:"Sosial müdafiənin əsas mahiyyətini ifadə edən ən dəqiq tərif hansıdır?",
+o:[
+"Yalnız gəlirlərin tənzimlənməsini nəzərdə tutan dövlət siyasəti.",
+"Əmək qabiliyyəti olmayanlara və gəliri normal yaşayışı təmin etməyən ailələrə hərtərəfli yardım göstərilməsini nəzərdə tutan sosial-iqtisadi münasibətlərin kompleks sistemi.",
+"Yalnız pensiya və müavinətlərin ödənilməsi mexanizmi."
+],
+a:1
+},
+{
+q:"Effektiv sosial müdafiə siyasətinin əsas funksiyası nədir?",
+o:[
+"İqtisadi böhranlar zamanı istehlakı məhdudlaşdırmaq.",
+"Sosial dəyişikliklərə adekvat reaksiya vermək və radikal etirazların qarşısını almaq.",
+"Bütün sosial institutların fəaliyyətini tamamilə öz üzərinə götürmək."
+],
+a:1
+},
+{
+q:"Gəlirlərin ümumiləşdirilməsində dövlətin yüksək rolunu göstərən sosial müdafiə modeli hansıdır?",
+o:["Neoliberal istiqamət.","Özəl model.","Sosial-demokrat istiqamət."],
+a:2
+},
+{
+q:"Dövlətin sosial-iqtisadi proseslərə daha az qarışmasını nəzərdə tutan model hansıdır?",
+o:["Sosial-demokrat istiqamət.","Neoliberal istiqamət.","Dövlət modeli."],
+a:1
+},
+{
+q:"Sosial tərəfdaşlıq prinsipi nəyi ifadə edir?",
+o:[
+"Sosial problemlərin yalnız dövlət tərəfindən həlli.",
+"Dövlətin maraqlı qurum və təşkilatlarla birgə sosial problemləri həll etməsi.",
+"Sosial yardımın yalnız özəl fondlar tərəfindən verilməsi."
+],
+a:1
+}
+];
+
+function App(){
+  const [name,setName]=React.useState("");
+  const [gender,setGender]=React.useState("");
+  const [start,setStart]=React.useState(false);
+  const [time,setTime]=React.useState(1200);
+  const [idx,setIdx]=React.useState(0);
+  const [score,setScore]=React.useState(0);
+
+  const quiz=React.useMemo(
+    ()=>[...QUESTIONS].sort(()=>0.5-Math.random()).slice(0,10),
+    []
+  );
+
+  React.useEffect(()=>{
+    if(!start||time<=0) return;
+    const t=setInterval(()=>setTime(v=>v-1),1000);
+    return()=>clearInterval(t);
+  },[start,time]);
+
+  if(!start){
+    return(
+      <div className="container">
+        <div className="card">
+          <h2>Obraz Seçimi</h2>
+          <input placeholder="Obrazın adı" onChange={e=>setName(e.target.value)} />
+          <select onChange={e=>setGender(e.target.value)}>
+            <option value="">Cins seçin</option>
+            <option value="boy">Oğlan</option>
+            <option value="girl">Qız</option>
+          </select>
+          <button disabled={!name||!gender} onClick={()=>setStart(true)}>
+            Oyuna Başla
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if(idx>=quiz.length||time<=0){
+    return(
+      <div className="container">
+        <div className="card result">
+          <div className="human">
+            <div style={{position:"relative"}}>
+              <div className={`part head ${score>=1?"active":""}`}></div>
+              {score>=1 && <div className={gender==="boy"?"hair-boy":"hair-girl"}></div>}
+            </div>
+            <div className={`part body ${score>=2?"active":""}`}></div>
+            <div className="arms">
+              <div className={`part arm ${score>=3?"active":""}`}></div>
+              <div className={`part arm ${score>=4?"active":""}`}></div>
+            </div>
+            <div className="legs">
+              <div className={`part leg ${score>=5?"active":""}`}></div>
+              <div className={`part leg ${score>=6?"active":""}`}></div>
+            </div>
+          </div>
+          <p>{name}</p>
+          <p>Nəticə: {score}/10</p>
+          <p>{score>=8 ? "Obraz tam formalaşdı" : "Obraz natamam qaldı"}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const q=quiz[idx];
+
+  return(
+    <div className="container">
+      <div className="row">
+        <div className="card left">
+          <div className="timer">
+            Vaxt: {Math.floor(time/60)}:{String(time%60).padStart(2,"0")}
+          </div>
+          <h3>{idx+1}. {q.q}</h3>
+          {q.o.map((opt,i)=>(
+            <button key={i} onClick={()=>{
+              if(i===q.a) setScore(s=>s+1);
+              setIdx(i=>i+1);
+            }}>
+              {opt}
+            </button>
+          ))}
+        </div>
+
+        <div className="card right">
+          <h3>Obrazın İnkişafı</h3>
+          <div className="human">
+            <div style={{position:"relative"}}>
+              <div className={`part head ${score>=1?"active":""}`}></div>
+              {score>=1 && <div className={gender==="boy"?"hair-boy":"hair-girl"}></div>}
+            </div>
+            <div className={`part body ${score>=2?"active":""}`}></div>
+            <div className="arms">
+              <div className={`part arm ${score>=3?"active":""}`}></div>
+              <div className={`part arm ${score>=4?"active":""}`}></div>
+            </div>
+            <div className="legs">
+              <div className={`part leg ${score>=5?"active":""}`}></div>
+              <div className={`part leg ${score>=6?"active":""}`}></div>
+            </div>
+          </div>
+          <p>Doğru cavablar: {score}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+
+</script>
+</body>
+</html>
